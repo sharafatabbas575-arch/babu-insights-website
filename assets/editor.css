@@ -80,3 +80,32 @@ label{color:var(--muted);font-size:12px}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media(max-width:900px){#panels{width:240px}.appname{display:none}}
 @media(max-width:680px){#panels{display:none}#toolbar{width:50px}}
+
+/* Upload-first landing */
+#upload-overlay{position:fixed;inset:0;z-index:400;display:grid;place-items:center;
+ background:radial-gradient(900px 520px at 80% -10%,rgba(49,168,255,.35),transparent 60%),
+ radial-gradient(700px 420px at 0 100%,rgba(139,92,246,.3),transparent 55%),#101418;padding:20px}
+#upload-overlay.hidden{display:none}
+.upload-card{text-align:center;max-width:560px;width:100%;background:rgba(38,38,38,.88);
+ border:1px solid var(--line);border-radius:24px;padding:42px 30px;backdrop-filter:blur(10px);
+ box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.upload-logo{width:76px;height:76px;margin:0 auto 16px;border-radius:18px;background:var(--accent2);
+ color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:38px;border:2px solid var(--accent)}
+.upload-card h1{margin:0 0 10px;font-size:38px}
+.upload-card p{color:var(--muted);margin:0 0 24px}
+.upload-card button.big{display:block;width:100%;padding:16px;font-size:18px;border-radius:14px;margin-bottom:12px}
+.upload-card .hint{font-size:13px;margin:6px 0 20px}
+.feature-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.feature-row span{background:var(--panel2);border:1px solid var(--line);padding:6px 13px;border-radius:999px;font-size:13px}
+#mobile-tabs{display:none}
+@media(max-width:900px){
+ #panels{position:fixed;right:0;top:88px;bottom:30px;z-index:300;transform:translateX(105%);transition:.25s;width:min(320px,88vw);box-shadow:-16px 0 50px rgba(0,0,0,.55)}
+ #panels.open{transform:none}
+ #toolbar{position:fixed;left:0;top:88px;bottom:30px;z-index:300;transform:translateX(-105%);transition:.25s}
+ #toolbar.open{transform:none}
+ #mobile-tabs{display:flex;position:fixed;left:0;right:0;bottom:30px;z-index:310;background:#262626;border-top:1px solid var(--line)}
+ #mobile-tabs button{flex:1;background:none;border:0;padding:13px 4px;font-size:15px}
+ #options{display:none}
+ #workspace{height:calc(100vh - 42px - 30px - 48px)}
+ .menu>button{padding:7px 7px}
+}

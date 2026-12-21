@@ -103,7 +103,18 @@
 <div id="workspace">
   <div id="toolbar"></div>
 
-  <div id="stage-wrap">
+  <div id="upload-overlay">
+  <div class="upload-card">
+    <div class="upload-logo">Ps</div>
+    <h1>PhotoStudio Pro</h1>
+    <p>Complete Photoshop-style editing in your browser.<br>Upload a photo, adjust it, convert to CMYK for print, and download.</p>
+    <button class="primary big" data-act="open">📸 Upload Photo</button>
+    <button class="big" data-act="new">🆕 New Blank Canvas</button>
+    <p class="hint">or drag &amp; drop a photo anywhere · paste with Ctrl+V</p>
+    <div class="feature-row"><span>🖌 Brushes</span><span>🎚 Layers</span><span>🌈 CMYK</span><span>✨ Filters</span><span>🖨 Print Export</span></div>
+  </div>
+</div>
+<div id="stage-wrap">
     <div id="canvas-holder">
       <canvas id="display" width="1280" height="800"></canvas>
       <canvas id="overlay" width="1280" height="800"></canvas>
@@ -128,6 +139,48 @@
         <button data-ch="y">Y</button><button data-ch="k">K</button>
       </div>
       <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="panel" id="quick-panel">
+      <h3>Quick Adjust</h3>
+      <div id="quick-sliders"></div>
+      <div class="btnrow">
+        <button id="quick-apply" class="primary">✓ Apply</button>
+        <button id="quick-reset">Reset</button>
+      </div>
+      <div class="btnrow">
+        <button id="auto-enhance">✨ Auto Enhance</button>
+        <button id="bg-remove">🪄 Remove White BG</button>
+      </div>
+      <div class="btnrow">
+        <button id="before-after">👁 Hold: Before / After</button>
+      </div>
+    </div>
+
+    <div class="panel" id="cmyk-panel">
+      <h3>CMYK Adjustment (Print)</h3>
+      <div id="cmyk-adjust-sliders"></div>
+      <div class="btnrow">
+        <button id="cmyk-apply" class="primary">✓ Apply CMYK</button>
+        <button id="cmyk-reset">Reset</button>
+      </div>
+      <div class="btnrow">
+        <button data-act="save-cmyk">🖨 Download CMYK TIFF</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Presets</h3>
+      <div class="adj-grid" id="presets">
+        <button data-preset="original">Original</button>
+        <button data-preset="vivid">🌈 Vivid</button>
+        <button data-preset="warm">🌅 Warm</button>
+        <button data-preset="cool">❄️ Cool</button>
+        <button data-preset="bw">⬛ B&amp;W</button>
+        <button data-preset="vintage">📷 Vintage</button>
+        <button data-preset="hdr">🔆 HDR</button>
+        <button data-preset="print">🖨 Print CMYK</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -181,6 +234,12 @@
   </div>
 </div>
 
+<div id="mobile-tabs">
+  <button data-tab="tools">🖌 Tools</button>
+  <button data-tab="adjust">🎚 Adjust</button>
+  <button data-act="open">📸 Photo</button>
+  <button data-act="save-png">⬇ Save</button>
+</div>
 <div id="statusbar">
   <span>Document: <b id="st-size">1280 × 800 px</b></span>
   <span>Zoom: <b id="st-zoom">100%</b></span>

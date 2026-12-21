@@ -917,4 +917,182 @@ snapshot("Open Document");
 setTimeout(fitZoom,60);
 window.addEventListener("resize",function(){render()});
 toast("Welcome to PhotoStudio Pro — press B for brush, Ctrl+O to open a photo");
+
+/* ---------------- V2: upload-first, quick adjust, CMYK adjust ---------------- */
+var originalPhoto=null,adjustBase=null,adjustBaseLayer=null;
+function hideUpload(){$("#upload-overlay").classList.add("hidden")}
+function rememberOriginal(){
+  originalPhoto=composite();adjustBase=null;
+}
+/* Wrap document entry points */
+var _newDocument=newDocument;
+newDocument=function(w,h,bg){_newDocument(w,h,bg);hideUpload();rememberOriginal()};
+var _loadImageFile=loadImageFile;
+loadImageFile=function(file,asLayer){
+  _loadImageFile(file,asLayer);hideUpload();
+  setTimeout(rememberOriginal,600);
+};
+ACTIONS["new"]= (function(orig){return function(){orig()}})(ACTIONS["new"]);
+/* Drag & drop + paste */
+["dragover","drop"].forEach(function(ev){
+  document.addEventListener(ev,function(e){e.preventDefault()});
+});
+document.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f&&f.type.indexOf("image/")===0)loadImageFile(f,false);
+});
+document.addEventListener("paste",function(e){
+  var items=(e.clipboardData||{}).items||[];
+  for(var i=0;i<items.length;i++){
+    if(items[i].type.indexOf("image/")===0){loadImageFile(items[i].getAsFile(),false);break}
+  }
+});
+/* Mobile tabs */
+$$("#mobile-tabs [data-tab]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var tab=b.getAttribute("data-tab");
+    if(tab==="tools"){$("#toolbar").classList.toggle("open");$("#panels").classList.remove("open")}
+    if(tab==="adjust"){$("#panels").classList.toggle("open");$("#toolbar").classList.remove("open")}
+  });
+});
+/* Quick + CMYK sliders with live preview */
+var quickState={brightness:0,contrast:0,saturation:0,sharpness:0,warmth:0};
+var cmykState={c:0,m:0,y:0,k:0};
+function ensureAdjustBase(){
+  var L=active();if(!L)return false;
+  if(adjustBaseLayer!==L||!adjustBase){
+    adjustBase=makeCanvas(W,H);
+    adjustBase.getContext("2d").drawImage(L.canvas,0,0);
+    adjustBaseLayer=L;
+  }
+  return true;
+}
+function applyLiveAdjust(){
+  if(!ensureAdjustBase())return;
+  var L=active(),ctx=L.ctx;
+  ctx.clearRect(0,0,W,H);ctx.drawImage(adjustBase,0,0);
+  var img=ctx.getImageData(0,0,W,H),d=img.data;
+  var br=quickState.brightness*2.55,ct=quickState.contrast/100;
+  var f=(259*(ct*255+255))/(255*(259-ct*255));
+  var sat=1+quickState.saturation/100,warm=quickState.warmth;
+  for(var i=0;i<d.length;i+=4){
+    if(d[i+3]===0)continue;
+    var r=f*(d[i]-128)+128+br+warm, g=f*(d[i+1]-128)+128+br, b=f*(d[i+2]-128)+128+br-warm;
+    var gray=0.299*r+0.587*g+0.114*b;
+    r=gray+(r-gray)*sat;g=gray+(g-gray)*sat;b=gray+(b-gray)*sat;
+    if(cmykState.c||cmykState.m||cmykState.y||cmykState.k){
+      var cm=rgbToCmyk({r:clamp(r,0,255),g:clamp(g,0,255),b:clamp(b,0,255)});
+      cm.c=clamp(cm.c+cmykState.c,0,100);cm.m=clamp(cm.m+cmykState.m,0,100);
+      cm.y=clamp(cm.y+cmykState.y,0,100);cm.k=clamp(cm.k+cmykState.k,0,100);
+      var rgb=cmykToRgb(cm);r=rgb.r;g=rgb.g;b=rgb.b;
+    }
+    d[i]=clamp(r,0,255);d[i+1]=clamp(g,0,255);d[i+2]=clamp(b,0,255);
+  }
+  ctx.putImageData(img,0,0);
+  if(quickState.sharpness>0){
+    var amt=quickState.sharpness/100;
+    convolution([0,-amt,0,-amt,1+4*amt,-amt,0,-amt,0],1,0);
+  }
+  render();
+}
+function buildAdjustSliders(containerId,defs,state){
+  var box=$(containerId);if(!box)return;box.innerHTML="";
+  defs.forEach(function(def){
+    var row=document.createElement("div");row.className="slider-row";
+    row.style.gridTemplateColumns="86px 1fr 40px";
+    row.innerHTML="<b>"+def[1]+"</b>";
+    var input=document.createElement("input");
+    input.type="range";input.min=-100;input.max=100;input.value=0;
+    input.setAttribute("data-adj-key",def[0]);
+    var out=document.createElement("output");out.textContent="0";
+    input.addEventListener("input",function(){
+      state[def[0]]=parseInt(input.value,10);out.textContent=input.value;applyLiveAdjust();
+    });
+    row.appendChild(input);row.appendChild(out);box.appendChild(row);
+  });
+}
+buildAdjustSliders("#quick-sliders",
+  [["brightness","Brightness"],["contrast","Contrast"],["saturation","Saturation"],
+   ["sharpness","Sharpness"],["warmth","Warmth"]],quickState);
+buildAdjustSliders("#cmyk-adjust-sliders",
+  [["c","Cyan C"],["m","Magenta M"],["y","Yellow Y"],["k","Black K"]],cmykState);
+function resetAdjust(which){
+  if(which==="quick"||which==="all"){
+    Object.keys(quickState).forEach(function(k){quickState[k]=0});
+    $$("#quick-sliders input").forEach(function(i){i.value=0;i.nextSibling.textContent="0"});
+  }
+  if(which==="cmyk"||which==="all"){
+    Object.keys(cmykState).forEach(function(k){cmykState[k]=0});
+    $$("#cmyk-adjust-sliders input").forEach(function(i){i.value=0;i.nextSibling.textContent="0"});
+  }
+  applyLiveAdjust();
+}
+function commitAdjust(label){
+  adjustBase=null;adjustBaseLayer=null;resetAdjustSilent();render();snapshot(label);
+}
+function resetAdjustSilent(){
+  Object.keys(quickState).forEach(function(k){quickState[k]=0});
+  Object.keys(cmykState).forEach(function(k){cmykState[k]=0});
+  $$("#quick-sliders input,#cmyk-adjust-sliders input").forEach(function(i){
+    i.value=0;i.nextSibling.textContent="0"});
+}
+$("#quick-apply").addEventListener("click",function(){commitAdjust("Quick Adjust");toast("Adjustment applied ✓")});
+$("#cmyk-apply").addEventListener("click",function(){commitAdjust("CMYK Adjustment");toast("CMYK adjustment applied ✓")});
+$("#quick-reset").addEventListener("click",function(){resetAdjust("quick")});
+$("#cmyk-reset").addEventListener("click",function(){resetAdjust("cmyk")});
+/* Presets */
+var PRESETS={
+  original:{},vivid:{saturation:45,contrast:18,brightness:4,sharpness:25},
+  warm:{warmth:26,saturation:18,brightness:6},cool:{warmth:-26,saturation:12,contrast:8},
+  bw:{saturation:-100,contrast:22},vintage:{warmth:20,saturation:-28,contrast:-12,brightness:10},
+  hdr:{contrast:34,saturation:30,sharpness:45,brightness:2},
+  print:{c:4,m:2,y:-2,k:6,contrast:10,sharpness:20}
+};
+$$("#presets [data-preset]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var name=b.getAttribute("data-preset"),preset=PRESETS[name]||{};
+    resetAdjustSilent();
+    Object.keys(preset).forEach(function(k){
+      if(k in quickState)quickState[k]=preset[k];
+      if(k in cmykState)cmykState[k]=preset[k];
+    });
+    $$("#quick-sliders input,#cmyk-adjust-sliders input").forEach(function(i){
+      var key=i.getAttribute("data-adj-key");
+      var v=(key in quickState)?quickState[key]:cmykState[key];
+      i.value=v;i.nextSibling.textContent=v;
+    });
+    if(name==="print")setMode("CMYK");
+    applyLiveAdjust();
+    toast("Preset: "+name+" — Apply dabao to save it");
+  });
+});
+/* Auto enhance + white background removal + before/after */
+$("#auto-enhance").addEventListener("click",function(){
+  resetAdjustSilent();
+  quickState.brightness=6;quickState.contrast=20;quickState.saturation=24;quickState.sharpness=30;
+  $$("#quick-sliders input").forEach(function(i){
+    var v=quickState[i.getAttribute("data-adj-key")];i.value=v;i.nextSibling.textContent=v});
+  applyLiveAdjust();commitAdjust("Auto Enhance");toast("✨ Auto enhanced");
+});
+$("#bg-remove").addEventListener("click",function(){
+  mapPixels(function(r,g,b,a){
+    var dist=Math.max(255-r,255-g,255-b);
+    var alpha=clamp(dist*4,0,255);
+    return[r,g,b,Math.min(a,alpha)];
+  });
+  snapshot("Remove White Background");toast("White background removed — PNG mein transparent save hoga");
+});
+var baBtn=$("#before-after");
+function showBefore(on){
+  if(!originalPhoto){toast("Pehle photo upload karo");return}
+  if(on){dctx.clearRect(0,0,W,H);dctx.drawImage(originalPhoto,0,0,W,H)}
+  else render();
+}
+baBtn.addEventListener("pointerdown",function(){showBefore(true)});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+  baBtn.addEventListener(ev,function(){showBefore(false)});
+});
+/* Starter art stays behind upload screen; remember it as original */
+rememberOriginal();
+
 })();
