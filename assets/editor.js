@@ -980,11 +980,18 @@ function applyLiveAdjust(){
     var r=f*(d[i]-128)+128+br+warm, g=f*(d[i+1]-128)+128+br, b=f*(d[i+2]-128)+128+br-warm;
     var gray=0.299*r+0.587*g+0.114*b;
     r=gray+(r-gray)*sat;g=gray+(g-gray)*sat;b=gray+(b-gray)*sat;
-    if(cmykState.c||cmykState.m||cmykState.y||cmykState.k){
+    if(cmykState.c||cmykState.m||cmykState.y||cmykState.k||curvesActive()){
       var cm=rgbToCmyk({r:clamp(r,0,255),g:clamp(g,0,255),b:clamp(b,0,255)});
-      cm.c=clamp(cm.c+cmykState.c,0,100);cm.m=clamp(cm.m+cmykState.m,0,100);
-      cm.y=clamp(cm.y+cmykState.y,0,100);cm.k=clamp(cm.k+cmykState.k,0,100);
+      cm.c=clamp(curveLUT("c",cm.c)+cmykState.c,0,100);
+      cm.m=clamp(curveLUT("m",cm.m)+cmykState.m,0,100);
+      cm.y=clamp(curveLUT("y",cm.y)+cmykState.y,0,100);
+      cm.k=clamp(curveLUT("k",cm.k)+cmykState.k,0,100);
       var rgb=cmykToRgb(cm);r=rgb.r;g=rgb.g;b=rgb.b;
+      if(curveNonIdentity("rgb")){
+        r=curveLUT("rgb",r/255*100)/100*255;
+        g=curveLUT("rgb",g/255*100)/100*255;
+        b=curveLUT("rgb",b/255*100)/100*255;
+      }
     }
     d[i]=clamp(r,0,255);d[i+1]=clamp(g,0,255);d[i+2]=clamp(b,0,255);
   }
@@ -1014,8 +1021,7 @@ function buildAdjustSliders(containerId,defs,state){
 buildAdjustSliders("#quick-sliders",
   [["brightness","Brightness"],["contrast","Contrast"],["saturation","Saturation"],
    ["sharpness","Sharpness"],["warmth","Warmth"]],quickState);
-buildAdjustSliders("#cmyk-adjust-sliders",
-  [["c","Cyan C"],["m","Magenta M"],["y","Yellow Y"],["k","Black K"]],cmykState);
+/* CMYK uses Curves, not sliders (Aounff, 2026-12-21) */
 function resetAdjust(which){
   if(which==="quick"||which==="all"){
     Object.keys(quickState).forEach(function(k){quickState[k]=0});
@@ -1023,6 +1029,7 @@ function resetAdjust(which){
   }
   if(which==="cmyk"||which==="all"){
     Object.keys(cmykState).forEach(function(k){cmykState[k]=0});
+    resetAllCurves();
     $$("#cmyk-adjust-sliders input").forEach(function(i){i.value=0;i.nextSibling.textContent="0"});
   }
   applyLiveAdjust();
@@ -1033,6 +1040,7 @@ function commitAdjust(label){
 function resetAdjustSilent(){
   Object.keys(quickState).forEach(function(k){quickState[k]=0});
   Object.keys(cmykState).forEach(function(k){cmykState[k]=0});
+  resetAllCurves();
   $$("#quick-sliders input,#cmyk-adjust-sliders input").forEach(function(i){
     i.value=0;i.nextSibling.textContent="0"});
 }
@@ -1094,5 +1102,159 @@ baBtn.addEventListener("pointerdown",function(){showBefore(true)});
 });
 /* Starter art stays behind upload screen; remember it as original */
 rememberOriginal();
+
+
+/* ---------------- CMYK Curves (Photoshop-style, no sliders) ---------------- */
+var CURVE_COLORS={c:"#00b7eb",m:"#ec008c",y:"#ffd200",k:"#e8e8e8",rgb:"#31a8ff"};
+var curves={},curveChannel="c",curveDragIdx=-1;
+["c","m","y","k","rgb"].forEach(function(ch){curves[ch]=[{x:0,y:0},{x:100,y:100}]});
+function curveNonIdentity(ch){
+  var pts=curves[ch];
+  return pts.length>2||pts[0].y!==0||pts[pts.length-1].y!==100;
+}
+function curvesActive(){
+  return ["c","m","y","k","rgb"].some(curveNonIdentity);
+}
+function resetAllCurves(){
+  ["c","m","y","k","rgb"].forEach(function(ch){curves[ch]=[{x:0,y:0},{x:100,y:100}]});
+  drawCurve();
+}
+function curveLUT(ch,input){
+  var pts=curves[ch].slice().sort(function(a,b){return a.x-b.x});
+  input=clamp(input,0,100);
+  if(input<=pts[0].x)return pts[0].y;
+  if(input>=pts[pts.length-1].x)return pts[pts.length-1].y;
+  for(var i=0;i<pts.length-1;i++){
+    var a=pts[i],b=pts[i+1];
+    if(input>=a.x&&input<=b.x){
+      var t=(input-a.x)/Math.max(0.0001,b.x-a.x);
+      /* smoothstep easing between points for a Photoshop-like curve */
+      var s=t*t*(3-2*t);
+      return a.y+(b.y-a.y)*s;
+    }
+  }
+  return input;
+}
+var curveCanvas=$("#curve-canvas"),curveCtx=curveCanvas.getContext("2d");
+function curveToPx(pt){
+  var s=curveCanvas.width;
+  return{x:pt.x/100*s,y:s-pt.y/100*s};
+}
+function drawCurve(){
+  if(!curveCtx)return;
+  var s=curveCanvas.width,ctx=curveCtx;
+  ctx.clearRect(0,0,s,s);
+  ctx.fillStyle="#1a1a1a";ctx.fillRect(0,0,s,s);
+  /* histogram of active layer channel */
+  try{
+    var L=active();
+    if(L){
+      var small=makeCanvas(80,80),sctx=small.getContext("2d");
+      sctx.drawImage(L.canvas,0,0,80,80);
+      var d=sctx.getImageData(0,0,80,80).data,bins=new Array(50).fill(0),maxBin=1;
+      for(var i=0;i<d.length;i+=4){
+        if(d[i+3]===0)continue;
+        var v;
+        if(curveChannel==="rgb")v=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255*100;
+        else v=rgbToCmyk({r:d[i],g:d[i+1],b:d[i+2]})[curveChannel];
+        var bin=clamp(Math.floor(v/2),0,49);bins[bin]++;if(bins[bin]>maxBin)maxBin=bins[bin];
+      }
+      ctx.fillStyle="rgba(255,255,255,0.16)";
+      bins.forEach(function(count,bi){
+        var h=count/maxBin*s*0.92;
+        ctx.fillRect(bi/50*s,s-h,s/50,h);
+      });
+    }
+  }catch(e){}
+  ctx.strokeStyle="#3a3a3a";ctx.lineWidth=1;
+  for(var g=1;g<4;g++){
+    ctx.beginPath();ctx.moveTo(s*g/4,0);ctx.lineTo(s*g/4,s);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,s*g/4);ctx.lineTo(s,s*g/4);ctx.stroke();
+  }
+  ctx.strokeStyle="#555";ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(0,s);ctx.lineTo(s,0);ctx.stroke();ctx.setLineDash([]);
+  /* other channels faint */
+  ["c","m","y","k","rgb"].forEach(function(ch){
+    if(ch===curveChannel||!curveNonIdentity(ch))return;
+    ctx.strokeStyle=CURVE_COLORS[ch];ctx.globalAlpha=0.35;ctx.lineWidth=1.5;
+    ctx.beginPath();
+    for(var x=0;x<=100;x+=2){
+      var px=x/100*s,py=s-curveLUT(ch,x)/100*s;
+      x===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();ctx.globalAlpha=1;
+  });
+  /* active curve */
+  ctx.strokeStyle=CURVE_COLORS[curveChannel];ctx.lineWidth=2.6;
+  ctx.beginPath();
+  for(var x2=0;x2<=100;x2+=1){
+    var px2=x2/100*s,py2=s-curveLUT(curveChannel,x2)/100*s;
+    x2===0?ctx.moveTo(px2,py2):ctx.lineTo(px2,py2);
+  }
+  ctx.stroke();
+  curves[curveChannel].forEach(function(pt){
+    var p=curveToPx(pt);
+    ctx.fillStyle="#fff";ctx.strokeStyle=CURVE_COLORS[curveChannel];ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.stroke();
+  });
+  var mid=Math.round(curveLUT(curveChannel,50));
+  $("#curve-readout").textContent=curveChannel.toUpperCase()+" curve · Input 50% → Output "+mid+"%";
+}
+function curveEventPoint(e){
+  var r=curveCanvas.getBoundingClientRect();
+  return{
+    x:clamp((e.clientX-r.left)/r.width*100,0,100),
+    y:clamp(100-(e.clientY-r.top)/r.height*100,0,100)
+  };
+}
+curveCanvas.addEventListener("pointerdown",function(e){
+  var pt=curveEventPoint(e),pts=curves[curveChannel];
+  curveDragIdx=-1;
+  for(var i=0;i<pts.length;i++){
+    if(Math.hypot(pts[i].x-pt.x,pts[i].y-pt.y)<6){curveDragIdx=i;break}
+  }
+  if(curveDragIdx===-1){
+    pts.push({x:Math.round(pt.x),y:Math.round(pt.y)});
+    pts.sort(function(a,b){return a.x-b.x});
+    curveDragIdx=pts.findIndex(function(p){return Math.abs(p.x-pt.x)<1&&Math.abs(p.y-pt.y)<1});
+  }
+  curveCanvas.setPointerCapture(e.pointerId);
+  drawCurve();applyLiveAdjust();
+});
+curveCanvas.addEventListener("pointermove",function(e){
+  if(curveDragIdx<0)return;
+  var pt=curveEventPoint(e),pts=curves[curveChannel];
+  var isFirst=curveDragIdx===0,isLast=curveDragIdx===pts.length-1;
+  if(isFirst)pt.x=0;
+  if(isLast)pt.x=100;
+  if(!isFirst&&!isLast){
+    pt.x=clamp(pt.x,pts[curveDragIdx-1].x+1,pts[curveDragIdx+1].x-1);
+  }
+  pts[curveDragIdx]={x:Math.round(pt.x),y:Math.round(pt.y)};
+  drawCurve();applyLiveAdjust();
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  curveCanvas.addEventListener(ev,function(){curveDragIdx=-1});
+});
+curveCanvas.addEventListener("dblclick",function(e){
+  var pt=curveEventPoint(e),pts=curves[curveChannel];
+  for(var i=1;i<pts.length-1;i++){
+    if(Math.hypot(pts[i].x-pt.x,pts[i].y-pt.y)<6){
+      pts.splice(i,1);drawCurve();applyLiveAdjust();toast("Curve point deleted");return;
+    }
+  }
+});
+$$("#curve-channels button").forEach(function(b){
+  b.addEventListener("click",function(){
+    curveChannel=b.getAttribute("data-curve-ch");
+    $$("#curve-channels button").forEach(function(x){x.classList.toggle("active",x===b)});
+    drawCurve();
+  });
+});
+$("#curve-reset-one").addEventListener("click",function(){
+  curves[curveChannel]=[{x:0,y:0},{x:100,y:100}];
+  drawCurve();applyLiveAdjust();
+});
+drawCurve();
 
 })();

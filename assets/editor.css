@@ -109,3 +109,6 @@ label{color:var(--muted);font-size:12px}
  #workspace{height:calc(100vh - 42px - 30px - 48px)}
  .menu>button{padding:7px 7px}
 }
+
+#curve-canvas{width:100%;aspect-ratio:1;background:#1a1a1a;border:1px solid var(--line);
+ border-radius:10px;cursor:crosshair;touch-action:none}

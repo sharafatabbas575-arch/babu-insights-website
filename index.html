@@ -158,11 +158,22 @@
     </div>
 
     <div class="panel" id="cmyk-panel">
-      <h3>CMYK Adjustment (Print)</h3>
-      <div id="cmyk-adjust-sliders"></div>
+      <h3>CMYK Curves (Print)</h3>
+      <div class="channel-btns" id="curve-channels" style="margin:0 0 10px">
+        <button data-curve-ch="c" class="active">C</button>
+        <button data-curve-ch="m">M</button>
+        <button data-curve-ch="y">Y</button>
+        <button data-curve-ch="k">K</button>
+        <button data-curve-ch="rgb">RGB</button>
+      </div>
+      <canvas id="curve-canvas" width="260" height="260"></canvas>
+      <p class="meta" style="color:var(--muted);font-size:12px;margin:8px 0 0">
+        Curve par click karke point banao, point ko drag karo.
+        Double-click se point delete hoga. Input → Output (%)</p>
+      <div id="curve-readout" style="font-size:13px;margin-top:6px">C curve · Input 50% → Output 50%</div>
       <div class="btnrow">
-        <button id="cmyk-apply" class="primary">✓ Apply CMYK</button>
-        <button id="cmyk-reset">Reset</button>
+        <button id="cmyk-apply" class="primary">✓ Apply Curves</button>
+        <button id="curve-reset-one">Reset Channel</button><button id="cmyk-reset">Reset All</button>
       </div>
       <div class="btnrow">
         <button data-act="save-cmyk">🖨 Download CMYK TIFF</button>
