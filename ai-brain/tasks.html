@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Manager — NeuroMind AI Brain</title>
+<meta name="description" content="Plan missions, set priorities and track progress.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%238b5cf6'/><text x='50' y='70' font-size='54' text-anchor='middle'>🧠</text></svg>">
+<link rel="stylesheet" href="assets/brain.css">
+</head>
+<body>
+<header><div class="nav">
+<a class="logo" href="index.html"><span class="mark">🧠</span>Neuro<span>Mind</span></a>
+<nav class="links"><a href="index.html">Home</a><a href="assistant.html">AI Assistant</a><a href="notes.html">Notes</a><a href="tasks.html" class=active>Tasks</a><a href="tools.html">AI Tools</a><a href="search.html">Search</a></nav>
+</div></header>
+<main class="wrap">
+
+<section class="pagehead">
+<span class="pill">✅ TASK MANAGER</span>
+<h1>Your missions</h1>
+<p>Add tasks with priority and due date. Tick them off and watch the progress bar fill up.</p>
+</section>
+<div class="panel" style="margin-bottom:22px">
+<form id="task-form">
+<div class="row">
+<div style="flex:3"><label>Task</label><input id="task-title" required placeholder="e.g. Upload today's video"></div>
+<div><label>Priority</label><select id="task-prio"><option value="high">🔴 High</option><option value="medium" selected>🟡 Medium</option><option value="low">🟢 Low</option></select></div>
+<div><label>Due date</label><input id="task-due" type="date"></div>
+</div>
+<div style="margin-top:14px"><button class="btn" type="submit">➕ Add Task</button></div>
+</form>
+<div style="margin-top:20px">
+<div class="progress"><div id="task-progress" style="width:0%"></div></div>
+<p class="meta" id="task-progress-label" style="margin:8px 0 0">No tasks yet</p>
+</div>
+</div>
+<div id="task-list"></div>
+
+</main>
+<footer>
+<p><strong>NeuroMind</strong> — your AI second brain. Private by design: your data stays on your device.</p>
+<p><a href="../index.html">Babu Insights</a> · <a href="assistant.html">Assistant</a> · <a href="search.html">Search</a></p>
+</footer>
+<script src="assets/brain.js"></script>
+</body>
+</html>
