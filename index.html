@@ -2,271 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhotoStudio Pro — Complete Photo Editor (RGB + CMYK)</title>
-<meta name="description" content="A complete Photoshop-style photo editor in your browser: layers, brushes, selection, text, filters, adjustments, RGB and CMYK color modes with CMYK TIFF export.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23001e36'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='%2331a8ff' text-anchor='middle'>Ps</text></svg>">
-<link rel="stylesheet" href="assets/editor.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PhotoQuest — Tumhari Photo, Tumhara Game! 🎮</title>
+<meta name="description" content="Upload any photo and it instantly becomes a playable game level. Jump on your own picture, collect stars, dodge spikes and reach the flag!">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='82' font-size='84'>🎮</text></svg>">
+<link rel="stylesheet" href="assets/game.css">
 </head>
 <body>
-
-<div id="menubar">
-  <div class="logo">Ps</div>
-  <div class="appname">PhotoStudio <span>Pro</span></div>
-
-  <div class="menu"><button>File</button><div class="dropdown">
-    <button data-act="new">New Document <small>Ctrl+N</small></button>
-    <button data-act="open">Open Image… <small>Ctrl+O</small></button>
-    <button data-act="open-layer">Place Image as Layer…</button>
-    <hr>
-    <button data-act="save-png">Export PNG <small>Ctrl+S</small></button>
-    <button data-act="save-jpeg">Export JPEG</button>
-    <button data-act="save-webp">Export WebP</button>
-    <button data-act="save-cmyk">Export CMYK TIFF (Print)</button>
-    <hr>
-    <button data-act="save-project">Save Project (.psweb)</button>
-    <button data-act="open-project">Open Project…</button>
-  </div></div>
-
-  <div class="menu"><button>Edit</button><div class="dropdown">
-    <button data-act="undo">Undo <small>Ctrl+Z</small></button>
-    <button data-act="redo">Redo <small>Ctrl+Y</small></button>
-    <hr>
-    <button data-act="fill-fg">Fill with Foreground Color</button>
-    <button data-act="clear-sel">Clear Selection <small>Del</small></button>
-    <button data-act="select-all">Select All <small>Ctrl+A</small></button>
-    <button data-act="deselect">Deselect <small>Ctrl+D</small></button>
-  </div></div>
-
-  <div class="menu"><button>Image</button><div class="dropdown">
-    <button data-act="mode-rgb">Mode: RGB Color</button>
-    <button data-act="mode-cmyk">Mode: CMYK Color</button>
-    <hr>
-    <button data-act="image-size">Image Size…</button>
-    <button data-act="canvas-size">Canvas Size…</button>
-    <hr>
-    <button data-act="rotate-cw">Rotate 90° Clockwise</button>
-    <button data-act="rotate-ccw">Rotate 90° Counterclockwise</button>
-    <button data-act="flip-h">Flip Horizontal</button>
-    <button data-act="flip-v">Flip Vertical</button>
-  </div></div>
-
-  <div class="menu"><button>Layer</button><div class="dropdown">
-    <button data-act="layer-new">New Layer <small>Ctrl+Shift+N</small></button>
-    <button data-act="layer-dup">Duplicate Layer <small>Ctrl+J</small></button>
-    <button data-act="layer-delete">Delete Layer</button>
-    <hr>
-    <button data-act="layer-up">Bring Forward</button>
-    <button data-act="layer-down">Send Backward</button>
-    <button data-act="layer-merge">Merge Down</button>
-    <button data-act="flatten">Flatten Image</button>
-  </div></div>
-
-  <div class="menu"><button>Filter</button><div class="dropdown">
-    <button data-filter="blur">Gaussian Blur</button>
-    <button data-filter="sharpen">Sharpen</button>
-    <button data-filter="emboss">Emboss</button>
-    <button data-filter="edge">Find Edges</button>
-    <button data-filter="noise">Add Noise</button>
-    <button data-filter="pixelate">Pixelate</button>
-    <button data-filter="vignette">Vignette</button>
-  </div></div>
-
-  <div class="menu"><button>View</button><div class="dropdown">
-    <button data-act="zoom-in">Zoom In <small>+</small></button>
-    <button data-act="zoom-out">Zoom Out <small>−</small></button>
-    <button data-act="zoom-fit">Fit on Screen</button>
-    <button data-act="zoom-100">Actual Pixels (100%)</button>
-    <hr>
-    <button data-act="toggle-grid">Toggle Grid</button>
-  </div></div>
-
-  <div class="spacer"></div>
-  <span class="modebadge" id="mode-badge">RGB / 8-bit</span>
-  <button class="primary" data-act="save-png" style="margin-left:10px">⬇ Export</button>
-</div>
-
-<div id="options">
-  <span class="toolname" id="tool-name">Brush</span>
-  <span class="opt"><label>Size</label><input type="range" id="opt-size" min="1" max="300" value="24"><output id="opt-size-out">24 px</output></span>
-  <span class="opt"><label>Opacity</label><input type="range" id="opt-opacity" min="1" max="100" value="100"><output id="opt-opacity-out">100%</output></span>
-  <span class="opt"><label>Hardness</label><input type="range" id="opt-hardness" min="0" max="100" value="80"><output id="opt-hardness-out">80%</output></span>
-  <span class="opt"><label>Font</label>
-    <select id="opt-font"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Courier New</option><option>Impact</option><option>Comic Sans MS</option></select>
-    <input type="number" id="opt-fontsize" value="64" min="6" max="600" style="width:70px"><label>px</label>
-    <label><input type="checkbox" id="opt-bold" checked> Bold</label>
-    <label><input type="checkbox" id="opt-italic"> Italic</label>
-  </span>
-  <span class="opt"><label>Fill shapes</label><input type="checkbox" id="opt-fill" checked></span>
-</div>
-
-<div id="workspace">
-  <div id="toolbar"></div>
-
-  <div id="upload-overlay">
-  <div class="upload-card">
-    <div class="upload-logo">Ps</div>
-    <h1>PhotoStudio Pro</h1>
-    <p>Complete Photoshop-style editing in your browser.<br>Upload a photo, adjust it, convert to CMYK for print, and download.</p>
-    <button class="primary big" data-act="open">📸 Upload Photo</button>
-    <button class="big" data-act="new">🆕 New Blank Canvas</button>
-    <p class="hint">or drag &amp; drop a photo anywhere · paste with Ctrl+V</p>
-    <div class="feature-row"><span>🖌 Brushes</span><span>🎚 Layers</span><span>🌈 CMYK</span><span>✨ Filters</span><span>🖨 Print Export</span></div>
-  </div>
-</div>
-<div id="stage-wrap">
-    <div id="canvas-holder">
-      <canvas id="display" width="1280" height="800"></canvas>
-      <canvas id="overlay" width="1280" height="800"></canvas>
+<div id="app">
+  <header>
+    <div class="logo">🎮 Photo<span>Quest</span></div>
+    <div class="tagline">Tumhari Photo · Tumhara Game</div>
+    <div class="hud">
+      <span>⭐ <b id="hud-stars">0/0</b></span>
+      <span>❤️ <b id="hud-lives">3</b></span>
+      <span>⏱ <b id="hud-time">0:00</b></span>
+      <span>🏆 <b id="hud-best">0</b></span>
     </div>
-  </div>
+  </header>
 
-  <div id="panels">
-    <div class="panel">
-      <h3>Color</h3>
-      <div style="display:flex;gap:12px;align-items:center">
-        <input type="color" id="fg-picker" value="#1e90ff">
-        <div>
-          <div><label>HEX</label> <input id="fg-hex" value="#1e90ff" style="width:96px"></div>
-          <div id="color-readout" style="color:var(--muted);font-size:12px;margin-top:4px"></div>
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="menu">
+      <div class="menu-card">
+        <div class="menu-emoji">🪄📸🎮</div>
+        <h1>PhotoQuest</h1>
+        <p class="sub">Duniya ki pehli aisi game jahan <b>tumhari apni photo</b> hi game ka level ban jati hai!
+        Photo ke dark hisse platform banenge, un par jump karo, stars lo, spikes se bacho aur flag tak pahuncho.</p>
+        <button class="big primary" id="btn-upload">📸 Apni Photo Upload Karo</button>
+        <div class="demo-row">
+          <button data-demo="mountain">🏔 Pahari Level</button>
+          <button data-demo="city">🌆 Sheher Level</button>
+          <button data-demo="space">🚀 Space Level</button>
+          <button data-demo="random">🎲 Surprise Level</button>
+        </div>
+        <p class="hint">⌨️ Arrow keys / WASD se chalo · Space se jump · Mobile par neeche wale buttons</p>
+        <div class="links">
+          <a href="photostudio/">🎨 PhotoStudio Editor</a>
+          <a href="ai-brain/">🧠 NeuroMind AI</a>
         </div>
       </div>
-      <div id="rgb-sliders"></div>
-      <div id="cmyk-sliders"></div>
-      <div class="channel-btns" id="channel-btns">
-        <button data-ch="all" class="active">All</button>
-        <button data-ch="c">C</button><button data-ch="m">M</button>
-        <button data-ch="y">Y</button><button data-ch="k">K</button>
-      </div>
-      <div class="swatches" id="swatches"></div>
     </div>
 
-    <div class="panel" id="quick-panel">
-      <h3>Quick Adjust</h3>
-      <div id="quick-sliders"></div>
-      <div class="btnrow">
-        <button id="quick-apply" class="primary">✓ Apply</button>
-        <button id="quick-reset">Reset</button>
-      </div>
-      <div class="btnrow">
-        <button id="auto-enhance">✨ Auto Enhance</button>
-        <button id="bg-remove">🪄 Remove White BG</button>
-      </div>
-      <div class="btnrow">
-        <button id="before-after">👁 Hold: Before / After</button>
-      </div>
-    </div>
-
-    <div class="panel" id="cmyk-panel">
-      <h3>CMYK Curves (Print)</h3>
-      <div class="channel-btns" id="curve-channels" style="margin:0 0 10px">
-        <button data-curve-ch="c" class="active">C</button>
-        <button data-curve-ch="m">M</button>
-        <button data-curve-ch="y">Y</button>
-        <button data-curve-ch="k">K</button>
-        <button data-curve-ch="rgb">RGB</button>
-      </div>
-      <canvas id="curve-canvas" width="260" height="260"></canvas>
-      <p class="meta" style="color:var(--muted);font-size:12px;margin:8px 0 0">
-        Curve par click karke point banao, point ko drag karo.
-        Double-click se point delete hoga. Input → Output (%)</p>
-      <div id="curve-readout" style="font-size:13px;margin-top:6px">C curve · Input 50% → Output 50%</div>
-      <div class="btnrow">
-        <button id="cmyk-apply" class="primary">✓ Apply Curves</button>
-        <button id="curve-reset-one">Reset Channel</button><button id="cmyk-reset">Reset All</button>
-      </div>
-      <div class="btnrow">
-        <button data-act="save-cmyk">🖨 Download CMYK TIFF</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>Presets</h3>
-      <div class="adj-grid" id="presets">
-        <button data-preset="original">Original</button>
-        <button data-preset="vivid">🌈 Vivid</button>
-        <button data-preset="warm">🌅 Warm</button>
-        <button data-preset="cool">❄️ Cool</button>
-        <button data-preset="bw">⬛ B&amp;W</button>
-        <button data-preset="vintage">📷 Vintage</button>
-        <button data-preset="hdr">🔆 HDR</button>
-        <button data-preset="print">🖨 Print CMYK</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>Adjustments</h3>
-      <div class="adj-grid">
-        <button data-adj="brightness">☀️ Brightness / Contrast</button>
-        <button data-adj="huesat">🌈 Hue / Saturation</button>
-        <button data-adj="levels">📊 Levels</button>
-        <button data-adj="invert">🔄 Invert</button>
-        <button data-adj="grayscale">⬛ Black &amp; White</button>
-        <button data-adj="sepia">🟤 Sepia</button>
-        <button data-adj="posterize">🎨 Posterize</button>
-        <button data-adj="threshold">◐ Threshold</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>Layers</h3>
-      <div class="opt" style="margin-bottom:8px"><label>Opacity</label>
-        <input type="range" id="layer-opacity" min="0" max="100" value="100" style="flex:1">
-        <output id="layer-opacity-out">100%</output></div>
-      <div class="opt" style="margin-bottom:10px"><label>Blend</label>
-        <select id="layer-blend" style="flex:1">
-          <option value="source-over">Normal</option><option value="multiply">Multiply</option>
-          <option value="screen">Screen</option><option value="overlay">Overlay</option>
-          <option value="darken">Darken</option><option value="lighten">Lighten</option>
-          <option value="color-dodge">Color Dodge</option><option value="color-burn">Color Burn</option>
-          <option value="hard-light">Hard Light</option><option value="soft-light">Soft Light</option>
-          <option value="difference">Difference</option><option value="exclusion">Exclusion</option>
-          <option value="hue">Hue</option><option value="saturation">Saturation</option>
-          <option value="color">Color</option><option value="luminosity">Luminosity</option>
-        </select></div>
-      <div id="layer-list"></div>
-      <div class="btnrow">
-        <button data-act="layer-new" title="New layer">＋ Layer</button>
-        <button data-act="layer-dup" title="Duplicate">⧉ Copy</button>
-        <button data-act="layer-up" title="Bring forward">⬆</button>
-        <button data-act="layer-down" title="Send backward">⬇</button>
-        <button data-act="layer-delete" title="Delete layer">🗑</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>History</h3>
-      <div id="history-list"></div>
-      <div class="btnrow">
-        <button data-act="undo">↩ Undo</button>
-        <button data-act="redo">↪ Redo</button>
+    <div id="end-screen" class="hidden">
+      <div class="menu-card">
+        <div class="menu-emoji" id="end-emoji">🏆</div>
+        <h1 id="end-title">Level Complete!</h1>
+        <p class="sub" id="end-text"></p>
+        <div class="score-box" id="end-score"></div>
+        <button class="big primary" id="btn-again">🔁 Dobara Khelo</button>
+        <button class="big" id="btn-new-photo">📸 Nayi Photo Se Level Banao</button>
+        <button class="big whatsapp" id="btn-share">💬 WhatsApp Par Score Bhejo</button>
       </div>
     </div>
   </div>
+
+  <div id="controls">
+    <div class="pad">
+      <button id="ctl-left">◀</button>
+      <button id="ctl-right">▶</button>
+    </div>
+    <div class="mid-btns">
+      <button id="btn-restart" title="Restart">↻</button>
+      <button id="btn-sound" title="Sound">🔊</button>
+      <button id="btn-menu" title="Menu">🏠</button>
+    </div>
+    <div class="pad">
+      <button id="ctl-jump" class="jump">⬆ JUMP</button>
+    </div>
+  </div>
+  <footer>PhotoQuest — har photo, ek naya level. Koi do level ek jaise nahi! ✨</footer>
 </div>
-
-<div id="mobile-tabs">
-  <button data-tab="tools">🖌 Tools</button>
-  <button data-tab="adjust">🎚 Adjust</button>
-  <button data-act="open">📸 Photo</button>
-  <button data-act="save-png">⬇ Save</button>
-</div>
-<div id="statusbar">
-  <span>Document: <b id="st-size">1280 × 800 px</b></span>
-  <span>Zoom: <b id="st-zoom">100%</b></span>
-  <span>Mode: <b id="st-mode">RGB</b></span>
-  <span>Cursor: <b id="st-cursor">—</b></span>
-  <span style="flex:1"></span>
-  <span><a href="ai-brain/" style="color:var(--accent)">🧠 NeuroMind AI Brain</a></span>
-</div>
-
-<input type="file" id="file-open" accept="image/*" hidden>
-<input type="file" id="file-layer" accept="image/*" hidden>
-<input type="file" id="file-project" accept=".psweb,.json,application/json" hidden>
-
-<div class="modal-back" id="modal-back"><div class="modal" id="modal-box"></div></div>
-<div id="toast"></div>
-
-<script src="assets/editor.js"></script>
+<input type="file" id="file-photo" accept="image/*" hidden>
+<script src="assets/game.js"></script>
 </body>
 </html>
