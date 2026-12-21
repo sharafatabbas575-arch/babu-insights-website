@@ -1,17 +1,22 @@
-# Babu Insights — Search Website
+# PhotoStudio Pro — Complete Photo Editor
 
-Urdu Islamic storytelling ki multi-page search website: Ambiya ke waqiat, Sahaba ki zindagi,
-Hadith stories, hikmat (Ali / Rumi / Iqbal) aur khwab ki tabeer.
+A complete Photoshop-style photo editor that runs entirely in the browser.
+Live: https://sharafatabbas575-arch.github.io/babu-insights-website/
 
-## Pages
-- `index.html` — Home, live search aur featured kahaniyan
-- `ambiya.html` · `sahaba.html` · `hadith.html` · `khwab.html` — category pages
-- `videos.html` — long videos aur Shorts
-- `search.html` — full search app (live results + category filters)
-- `about.html` — channel ke baare mein aur upload schedule
+## Features
+- **Tools**: Move, Marquee, Lasso, Crop, Eyedropper, Brush, Pencil, Eraser,
+  Clone Stamp, Gradient, Paint Bucket, Blur Tool, Type, Rectangle, Ellipse,
+  Line, Hand, Zoom — with keyboard shortcuts (B, E, T, M, V, …)
+- **Layers**: add, duplicate, delete, reorder, merge, flatten, opacity,
+  16 blend modes, rename, visibility
+- **Color**: RGB + CMYK sliders, HEX, swatches, foreground/background,
+  C/M/Y/K channel preview, RGB and CMYK color modes
+- **Adjustments**: Brightness/Contrast, Hue/Saturation, Levels, Invert,
+  Black & White, Sepia, Posterize, Threshold
+- **Filters**: Blur, Sharpen, Emboss, Find Edges, Noise, Pixelate, Vignette
+- **Image**: size, canvas size, rotate, flip, grid, zoom
+- **Export**: PNG, JPEG, WebP, and print-ready **CMYK TIFF**
+- **Projects**: save/open layered `.psweb` project files
 
-## Tech
-Pure HTML, CSS aur JavaScript — koi build step nahi. Kahani ka data `assets/data.js` mein hai;
-nayi video add karne ke liye wahan ek entry jod dein, search aur pages khud update ho jayenge.
-
-YouTube: https://www.youtube.com/@babu_insights
+Also in this repo: [NeuroMind AI Brain](ai-brain/) — an English AI second
+brain (assistant, notes, tasks, tools, search).

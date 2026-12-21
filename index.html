@@ -1,67 +1,202 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home — Babu Insights</title>
-<meta name="description" content="Babu Insights — Ambiya, Sahaba, Hadith, hikmat aur khwab ki tabeer. Search karke apni pasand ki kahani dekhein.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c9a227'/><text x='50' y='68' font-size='52' text-anchor='middle' font-family='serif' fill='%23111'>B</text></svg>">
-<link rel="stylesheet" href="assets/style.css">
+<title>PhotoStudio Pro — Complete Photo Editor (RGB + CMYK)</title>
+<meta name="description" content="A complete Photoshop-style photo editor in your browser: layers, brushes, selection, text, filters, adjustments, RGB and CMYK color modes with CMYK TIFF export.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23001e36'/><text x='50' y='68' font-size='46' font-family='Arial' font-weight='bold' fill='%2331a8ff' text-anchor='middle'>Ps</text></svg>">
+<link rel="stylesheet" href="assets/editor.css">
 </head>
 <body>
-<header><div class="nav">
-<a class="logo" href="index.html"><span class="mark">B</span>Babu&nbsp;<span>Insights</span></a>
-<nav class="links"><a href="index.html" class=active>Home</a><a href="ambiya.html">Ambiya</a><a href="sahaba.html">Sahaba</a><a href="hadith.html">Hadith</a><a href="khwab.html">Khwab ki Tabeer</a><a href="videos.html">Videos</a><a href="search.html">Search</a><a href="about.html">About</a></nav>
-<form class="hsearch" action="search.html" method="get"><input name="q" type="search" placeholder="Search karein…  ( / )" aria-label="Search"><button class="btn" type="submit">Search</button></form>
-</div></header>
-<main class="wrap">
 
-<section class="hero">
-<p class="urdu" dir="rtl" lang="ur">بابو انسائٹس</p>
-<h1>Islamic Kahaniyan,<br>Ek Search Mein</h1>
-<p>Ambiya ke waqiat, Sahaba ki zindagi, Hadith stories, Ali / Rumi / Iqbal ki hikmat aur khwab ki tabeer — jo chahiye, search karein aur video dekhein.</p>
-<form class="bigsearch" action="search.html" method="get">
-<input id="home-search" name="q" type="search" placeholder="Maslan: Musa, khwab, sabr, darya…" aria-label="Search">
-<button class="btn" type="submit">🔍 Search</button>
-</form>
-<div class="chips">
-<button class="chip" data-suggest="Musa">Hazrat Musa AS</button>
-<button class="chip" data-suggest="khwab">Khwab ki Tabeer</button>
-<button class="chip" data-suggest="sabr">Sabr</button>
-<button class="chip" data-suggest="hadith">Hadith</button>
-<button class="chip" data-suggest="Rumi">Rumi</button>
-</div>
-<div class="stats">
-<div class="stat"><b>3</b><span>Long videos rozana</span></div>
-<div class="stat"><b>8</b><span>Shorts rozana</span></div>
-<div class="stat"><b>6</b><span>Categories</span></div>
-<div class="stat"><b>Urdu</b><span>Asaan zuban mein</span></div>
-</div>
-</section>
-<h2 class="sec" id="home-results-head" style="display:none">Search Results</h2>
-<div class="grid" id="home-results"></div>
-<h2 class="sec">Categories</h2>
-<p class="sub">Apni pasand ka mauzu chunein.</p>
-<div class="catgrid">
-<a class="cat" href="ambiya.html"><div class="ic">☪</div><h3>Ambiya ke Waqiat</h3><div class="urdu" dir="rtl">انبیاء کے واقعات</div><p>Yusuf, Musa, Idris aur doosre Ambiya ki kahaniyan</p></a>
-<a class="cat" href="sahaba.html"><div class="ic">✦</div><h3>Sahaba ki Zindagi</h3><div class="urdu" dir="rtl">صحابہ کی زندگی</div><p>Abu Bakr, Usman Ghani aur Sahaba ke waqiat</p></a>
-<a class="cat" href="hadith.html"><div class="ic">🕌</div><h3>Hadith Stories</h3><div class="urdu" dir="rtl">احادیث کی کہانیاں</div><p>Chhoti kahaniyan, bade sabq</p></a>
-<a class="cat" href="khwab.html"><div class="ic">🌙</div><h3>Khwab ki Tabeer</h3><div class="urdu" dir="rtl">خواب کی تعبیر</div><p>Ibn Sirin ki roshni mein khwabon ka matlab</p></a>
-<a class="cat" href="videos.html"><div class="ic">▶</div><h3>Videos & Shorts</h3><div class="urdu" dir="rtl">ویڈیوز</div><p>Long videos aur rozana ke Shorts</p></a>
-<a class="cat" href="search.html"><div class="ic">🔍</div><h3>Search App</h3><div class="urdu" dir="rtl">تلاش کریں</div><p>Har kahani, har topic — foran talash karein</p></a>
-</div>
-<h2 class="sec">Featured Kahaniyan</h2>
-<p class="sub">Card par click karein, tafseel aur video ka link mil jayega.</p>
-<div class="grid" data-featured></div>
+<div id="menubar">
+  <div class="logo">Ps</div>
+  <div class="appname">PhotoStudio <span>Pro</span></div>
 
-</main>
-<footer>
-<div class="urdu" dir="rtl" lang="ur">علم بانٹنے سے بڑھتا ہے</div>
-<p>Babu Insights — Urdu Islamic stories, Ambiya o Sahaba ke waqiat, Hadith, hikmat aur khwab ki tabeer.</p>
-<p><a class="btn ghost" href="https://www.youtube.com/@babu_insights" target="_blank" rel="noopener">▶ YouTube Channel</a></p>
-<p>© Babu Insights</p>
-</footer>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+  <div class="menu"><button>File</button><div class="dropdown">
+    <button data-act="new">New Document <small>Ctrl+N</small></button>
+    <button data-act="open">Open Image… <small>Ctrl+O</small></button>
+    <button data-act="open-layer">Place Image as Layer…</button>
+    <hr>
+    <button data-act="save-png">Export PNG <small>Ctrl+S</small></button>
+    <button data-act="save-jpeg">Export JPEG</button>
+    <button data-act="save-webp">Export WebP</button>
+    <button data-act="save-cmyk">Export CMYK TIFF (Print)</button>
+    <hr>
+    <button data-act="save-project">Save Project (.psweb)</button>
+    <button data-act="open-project">Open Project…</button>
+  </div></div>
+
+  <div class="menu"><button>Edit</button><div class="dropdown">
+    <button data-act="undo">Undo <small>Ctrl+Z</small></button>
+    <button data-act="redo">Redo <small>Ctrl+Y</small></button>
+    <hr>
+    <button data-act="fill-fg">Fill with Foreground Color</button>
+    <button data-act="clear-sel">Clear Selection <small>Del</small></button>
+    <button data-act="select-all">Select All <small>Ctrl+A</small></button>
+    <button data-act="deselect">Deselect <small>Ctrl+D</small></button>
+  </div></div>
+
+  <div class="menu"><button>Image</button><div class="dropdown">
+    <button data-act="mode-rgb">Mode: RGB Color</button>
+    <button data-act="mode-cmyk">Mode: CMYK Color</button>
+    <hr>
+    <button data-act="image-size">Image Size…</button>
+    <button data-act="canvas-size">Canvas Size…</button>
+    <hr>
+    <button data-act="rotate-cw">Rotate 90° Clockwise</button>
+    <button data-act="rotate-ccw">Rotate 90° Counterclockwise</button>
+    <button data-act="flip-h">Flip Horizontal</button>
+    <button data-act="flip-v">Flip Vertical</button>
+  </div></div>
+
+  <div class="menu"><button>Layer</button><div class="dropdown">
+    <button data-act="layer-new">New Layer <small>Ctrl+Shift+N</small></button>
+    <button data-act="layer-dup">Duplicate Layer <small>Ctrl+J</small></button>
+    <button data-act="layer-delete">Delete Layer</button>
+    <hr>
+    <button data-act="layer-up">Bring Forward</button>
+    <button data-act="layer-down">Send Backward</button>
+    <button data-act="layer-merge">Merge Down</button>
+    <button data-act="flatten">Flatten Image</button>
+  </div></div>
+
+  <div class="menu"><button>Filter</button><div class="dropdown">
+    <button data-filter="blur">Gaussian Blur</button>
+    <button data-filter="sharpen">Sharpen</button>
+    <button data-filter="emboss">Emboss</button>
+    <button data-filter="edge">Find Edges</button>
+    <button data-filter="noise">Add Noise</button>
+    <button data-filter="pixelate">Pixelate</button>
+    <button data-filter="vignette">Vignette</button>
+  </div></div>
+
+  <div class="menu"><button>View</button><div class="dropdown">
+    <button data-act="zoom-in">Zoom In <small>+</small></button>
+    <button data-act="zoom-out">Zoom Out <small>−</small></button>
+    <button data-act="zoom-fit">Fit on Screen</button>
+    <button data-act="zoom-100">Actual Pixels (100%)</button>
+    <hr>
+    <button data-act="toggle-grid">Toggle Grid</button>
+  </div></div>
+
+  <div class="spacer"></div>
+  <span class="modebadge" id="mode-badge">RGB / 8-bit</span>
+  <button class="primary" data-act="save-png" style="margin-left:10px">⬇ Export</button>
+</div>
+
+<div id="options">
+  <span class="toolname" id="tool-name">Brush</span>
+  <span class="opt"><label>Size</label><input type="range" id="opt-size" min="1" max="300" value="24"><output id="opt-size-out">24 px</output></span>
+  <span class="opt"><label>Opacity</label><input type="range" id="opt-opacity" min="1" max="100" value="100"><output id="opt-opacity-out">100%</output></span>
+  <span class="opt"><label>Hardness</label><input type="range" id="opt-hardness" min="0" max="100" value="80"><output id="opt-hardness-out">80%</output></span>
+  <span class="opt"><label>Font</label>
+    <select id="opt-font"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Courier New</option><option>Impact</option><option>Comic Sans MS</option></select>
+    <input type="number" id="opt-fontsize" value="64" min="6" max="600" style="width:70px"><label>px</label>
+    <label><input type="checkbox" id="opt-bold" checked> Bold</label>
+    <label><input type="checkbox" id="opt-italic"> Italic</label>
+  </span>
+  <span class="opt"><label>Fill shapes</label><input type="checkbox" id="opt-fill" checked></span>
+</div>
+
+<div id="workspace">
+  <div id="toolbar"></div>
+
+  <div id="stage-wrap">
+    <div id="canvas-holder">
+      <canvas id="display" width="1280" height="800"></canvas>
+      <canvas id="overlay" width="1280" height="800"></canvas>
+    </div>
+  </div>
+
+  <div id="panels">
+    <div class="panel">
+      <h3>Color</h3>
+      <div style="display:flex;gap:12px;align-items:center">
+        <input type="color" id="fg-picker" value="#1e90ff">
+        <div>
+          <div><label>HEX</label> <input id="fg-hex" value="#1e90ff" style="width:96px"></div>
+          <div id="color-readout" style="color:var(--muted);font-size:12px;margin-top:4px"></div>
+        </div>
+      </div>
+      <div id="rgb-sliders"></div>
+      <div id="cmyk-sliders"></div>
+      <div class="channel-btns" id="channel-btns">
+        <button data-ch="all" class="active">All</button>
+        <button data-ch="c">C</button><button data-ch="m">M</button>
+        <button data-ch="y">Y</button><button data-ch="k">K</button>
+      </div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Adjustments</h3>
+      <div class="adj-grid">
+        <button data-adj="brightness">☀️ Brightness / Contrast</button>
+        <button data-adj="huesat">🌈 Hue / Saturation</button>
+        <button data-adj="levels">📊 Levels</button>
+        <button data-adj="invert">🔄 Invert</button>
+        <button data-adj="grayscale">⬛ Black &amp; White</button>
+        <button data-adj="sepia">🟤 Sepia</button>
+        <button data-adj="posterize">🎨 Posterize</button>
+        <button data-adj="threshold">◐ Threshold</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Layers</h3>
+      <div class="opt" style="margin-bottom:8px"><label>Opacity</label>
+        <input type="range" id="layer-opacity" min="0" max="100" value="100" style="flex:1">
+        <output id="layer-opacity-out">100%</output></div>
+      <div class="opt" style="margin-bottom:10px"><label>Blend</label>
+        <select id="layer-blend" style="flex:1">
+          <option value="source-over">Normal</option><option value="multiply">Multiply</option>
+          <option value="screen">Screen</option><option value="overlay">Overlay</option>
+          <option value="darken">Darken</option><option value="lighten">Lighten</option>
+          <option value="color-dodge">Color Dodge</option><option value="color-burn">Color Burn</option>
+          <option value="hard-light">Hard Light</option><option value="soft-light">Soft Light</option>
+          <option value="difference">Difference</option><option value="exclusion">Exclusion</option>
+          <option value="hue">Hue</option><option value="saturation">Saturation</option>
+          <option value="color">Color</option><option value="luminosity">Luminosity</option>
+        </select></div>
+      <div id="layer-list"></div>
+      <div class="btnrow">
+        <button data-act="layer-new" title="New layer">＋ Layer</button>
+        <button data-act="layer-dup" title="Duplicate">⧉ Copy</button>
+        <button data-act="layer-up" title="Bring forward">⬆</button>
+        <button data-act="layer-down" title="Send backward">⬇</button>
+        <button data-act="layer-delete" title="Delete layer">🗑</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>History</h3>
+      <div id="history-list"></div>
+      <div class="btnrow">
+        <button data-act="undo">↩ Undo</button>
+        <button data-act="redo">↪ Redo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <span>Document: <b id="st-size">1280 × 800 px</b></span>
+  <span>Zoom: <b id="st-zoom">100%</b></span>
+  <span>Mode: <b id="st-mode">RGB</b></span>
+  <span>Cursor: <b id="st-cursor">—</b></span>
+  <span style="flex:1"></span>
+  <span><a href="ai-brain/" style="color:var(--accent)">🧠 NeuroMind AI Brain</a></span>
+</div>
+
+<input type="file" id="file-open" accept="image/*" hidden>
+<input type="file" id="file-layer" accept="image/*" hidden>
+<input type="file" id="file-project" accept=".psweb,.json,application/json" hidden>
+
+<div class="modal-back" id="modal-back"><div class="modal" id="modal-box"></div></div>
+<div id="toast"></div>
+
+<script src="assets/editor.js"></script>
 </body>
 </html>
